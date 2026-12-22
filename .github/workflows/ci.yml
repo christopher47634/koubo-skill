@@ -19,3 +19,5 @@ jobs:
         run: npm run lint:timeline
       - name: 单元测试
         run: npm test
+      - name: 字幕对齐单元测试（Python）
+        run: python3 -m unittest discover -s test
