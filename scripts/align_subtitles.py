@@ -78,7 +78,10 @@ def build(items, min_duration=MIN_DURATION):
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    subs = build(load(sys.argv[1]))
+    try:
+        subs = build(load(sys.argv[1]))
+    except ValueError as e:
+        sys.exit(f"错误：{e}")
     out = sys.argv[2] if len(sys.argv) > 2 else "subtitles.json"
     with open(out, "w", encoding="utf-8") as f:
         json.dump(subs, f, ensure_ascii=False, indent=2)

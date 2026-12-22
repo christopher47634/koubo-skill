@@ -1,5 +1,8 @@
+import json
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
@@ -28,6 +31,19 @@ class TestAlignSubtitles(unittest.TestCase):
             align_subtitles.build([("   ", 0.0, 1.0, None)])
         with self.assertRaises(ValueError):
             align_subtitles.build([("第二条更早", 2.0, 3.0, None), ("倒序", 1.0, 2.0, None)])
+
+    def test_cli_reports_bad_input_without_traceback(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "alignment.json")
+            with open(src, "w", encoding="utf-8") as f:
+                json.dump([["后", 2, 3], ["前", 1, 2]], f)
+            r = subprocess.run([sys.executable, align_subtitles.__file__, src, os.path.join(d, "out.json")],
+                               capture_output=True, text=True, encoding="utf-8",
+                               env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("早于上一条", r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(d, "out.json")))
 
 
 if __name__ == "__main__":
